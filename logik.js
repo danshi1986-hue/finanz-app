@@ -128,6 +128,7 @@
       design: 'dunkel',
       designDunkelMigration: true, /* neuer Stand startet dunkel, keine Migration nötig */
       fixZukunftBereinigung: true, /* neuer Stand hat keine zukünftigen Fix-Buchungen, keine Bereinigung nötig */
+      uebersprungenReparaturV11: true, /* neuer Stand braucht die v11-Reparatur der Übersprungen-Liste nicht */
       fixFilter: 'alle' /* Ansicht der Fixkosten: 'alle' | 'ausgabe' | 'einnahme' */
     };
   }
@@ -296,13 +297,47 @@
     return vorher - stand.buchungen.length;
   }
 
-  /* Buchung löschen. Fix-Buchungen werden als "übersprungen" gemerkt, damit sie nicht neu entstehen. */
-  function loescheBuchung(stand, id) {
+  /* Einmalige Reparatur (v11, 20.12.2026): Entfernt aus der Übersprungen-
+     Liste alle Einträge, deren Monat der laufende Monat oder ein zukünftiger
+     Monat ist. Diese Einträge stammen aus der Zeit vor v7, als zukünftige
+     Fix-Termine schon beim Anlegen als Buchung erzeugt wurden; das Löschen
+     dieser vorzeitigen Buchungen war kein bewusstes Aussetzen – der Termin
+     verschwand dadurch aber für den ganzen Monat aus der Übersicht, obwohl
+     die Fixkosten selbst unverändert in der Liste stand (belegter Fall:
+     Einnahme „Grundsicherung", jeden Monat am 31., fehlte in der Übersicht).
+     Übersprungene Einträge aus VERGANGENEN Monaten bleiben unverändert
+     bestehen – dort war das Löschen einer fälligen Buchung ein bewusstes
+     Aussetzen. Einträge ohne erkennbaren Monat bleiben ebenfalls bestehen.
+     Gibt die Anzahl entfernter Einträge zurück. */
+  function repariereUebersprungen(stand, heute) {
+    heute = heute || heuteStr();
+    var laufendesMonat = monatVonDatum(heute);
+    var vorher = stand.uebersprungen.length;
+    stand.uebersprungen = stand.uebersprungen.filter(function (eintrag) {
+      var monat = String(eintrag).split('|')[1];
+      return !(monat && monatVergleich(monat, laufendesMonat) >= 0);
+    });
+    return vorher - stand.uebersprungen.length;
+  }
+
+  /* Buchung löschen. Fällige Fix-Buchungen (Datum <= heute) werden als
+     "übersprungen" gemerkt, damit sie in diesem Monat nicht neu entstehen –
+     das ist ein bewusstes Aussetzen für diesen Monat.
+     Zukünftige Fix-Buchungen (Datum > heute) werden NICHT gemerkt: Der
+     Termin ist noch gar nicht fällig. Nach dem Löschen steht er wieder als
+     „kommt noch" in der Übersicht und wird am Fälligkeitstag normal gebucht.
+     (Vor v7 wurden zukünftige Termine schon beim Anlegen als Buchung
+     erzeugt; wer so eine Buchung löschte – „die gehört da noch nicht hin" –,
+     entfernte damit unwissentlich den Termin für den ganzen Monat aus der
+     Übersicht, obwohl die Fixkosten selbst unverändert in der Liste stand.)
+     „heute" ist optional (Testbarkeit); Standard ist der echte heutige Tag. */
+  function loescheBuchung(stand, id, heute) {
+    heute = heute || heuteStr();
     var index = -1;
     stand.buchungen.forEach(function (b, i) { if (b.id === id) { index = i; } });
     if (index < 0) { return false; }
     var b = stand.buchungen[index];
-    if (b.fixId) {
+    if (b.fixId && b.datum <= heute) {
       var schluessel = b.fixId + '|' + monatVonDatum(b.datum);
       if (stand.uebersprungen.indexOf(schluessel) < 0) { stand.uebersprungen.push(schluessel); }
     }
@@ -431,6 +466,9 @@
     /* Merker der einmaligen Bereinigung zukünftiger Fix-Buchungen: fehlt er
        (alte Daten), ist die Bereinigung beim nächsten Start noch offen. */
     stand.fixZukunftBereinigung = daten.fixZukunftBereinigung === true;
+    /* Merker der einmaligen v11-Reparatur der Übersprungen-Liste: fehlt er
+       (alte Daten), ist die Reparatur beim nächsten Start noch offen. */
+    stand.uebersprungenReparaturV11 = daten.uebersprungenReparaturV11 === true;
     stand.fixFilter = (daten.fixFilter === 'ausgabe' || daten.fixFilter === 'einnahme') ? daten.fixFilter : 'alle';
     return stand;
   }
@@ -464,6 +502,7 @@
     schlussrateImMonat: schlussrateImMonat,
     stelleFixkostenSicher: stelleFixkostenSicher,
     bereinigeZukuenftigeFixBuchungen: bereinigeZukuenftigeFixBuchungen,
+    repariereUebersprungen: repariereUebersprungen,
     loescheBuchung: loescheBuchung,
     naechsteFixkosten: naechsteFixkosten,
     kommendeFixkostenImMonat: kommendeFixkostenImMonat,

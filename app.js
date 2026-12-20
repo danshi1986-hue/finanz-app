@@ -5,9 +5,9 @@
   var SCHLUESSEL = 'chantis-finanzen-v1';
 
   /* App-Version: einzige Pflegestelle für die Versionsnummer. Muss zur
-     Cache-Version in sw.js passen (chantis-finanzen-v10 ↔ Anzeige
-     „App-Version: 10“ in den Einstellungen, Element #ein-version). */
-  var APP_VERSION = 10;
+     Cache-Version in sw.js passen (chantis-finanzen-v11 ↔ Anzeige
+     „App-Version: 11“ in den Einstellungen, Element #ein-version). */
+  var APP_VERSION = 11;
 
   var stand = laden();
 
@@ -28,6 +28,18 @@
   if (stand.fixZukunftBereinigung !== true) {
     L.bereinigeZukuenftigeFixBuchungen(stand);
     stand.fixZukunftBereinigung = true;
+  }
+
+  /* Einmalige Reparatur (v11, 20.12.2026): Übersprungen-Einträge für den
+     laufenden und zukünftige Monate werden entfernt. Sie stammen aus der
+     Zeit vor v7, als zukünftige Fix-Termine vorab als Buchung erzeugt
+     wurden – wer so eine noch nicht fällige Buchung löschte, entfernte
+     damit unwissentlich den Termin für den ganzen Monat aus der Übersicht
+     (belegter Fall: „Grundsicherung" der Freundin fehlte trotz Eintrag in
+     der Fixkosten-Liste). Einträge vergangener Monate bleiben bestehen. */
+  if (stand.uebersprungenReparaturV11 !== true) {
+    L.repariereUebersprungen(stand);
+    stand.uebersprungenReparaturV11 = true;
   }
 
   var ui = {
@@ -736,6 +748,10 @@
         if (stand.fixZukunftBereinigung !== true) {
           L.bereinigeZukuenftigeFixBuchungen(stand);
           stand.fixZukunftBereinigung = true;
+        }
+        if (stand.uebersprungenReparaturV11 !== true) {
+          L.repariereUebersprungen(stand);
+          stand.uebersprungenReparaturV11 = true;
         }
         L.stelleFixkostenSicher(stand, L.aktuellesMonat());
         document.documentElement.setAttribute('data-theme', stand.design === 'dunkel' ? 'dunkel' : 'hell');
