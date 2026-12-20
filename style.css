@@ -64,9 +64,10 @@ h3 { font-size: 17px; margin: 0 0 10px; }
   margin-bottom: 14px;
 }
 
-.zahlen-reihe { display: flex; gap: 10px; margin-bottom: 14px; }
+.zahlen-reihe { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
 .zahl-karte {
-  flex: 1;
+  flex: 1 1 140px;
+  min-width: 0;
   background: var(--karte);
   border: 1px solid var(--linie);
   border-radius: 10px;
@@ -76,6 +77,7 @@ h3 { font-size: 17px; margin: 0 0 10px; }
   gap: 4px;
 }
 .zahl-beschriftung { font-size: 14px; color: var(--text-leise); }
+.zahl-unterzeile { font-size: 12px; color: var(--text-leise); }
 .zahl-wert { font-size: 24px; font-weight: 700; }
 .zahl-wert.gross { font-size: 32px; }
 .zahl-wert.einnahme, .listen-betrag.einnahme { color: var(--einnahme); }

@@ -310,6 +310,24 @@
     return treffer.sort(function (a, b) { return a.datum < b.datum ? -1 : 1; });
   }
 
+  /* Kommende Fixkosten-Termine im laufenden Monat (nach heute, noch nicht fällig) –
+     exakt die „Kommt noch“-Liste der Übersicht, damit Anzeige und Summe nie auseinanderlaufen. */
+  function kommendeFixkostenImMonat(stand, monat, heute) {
+    return naechsteFixkosten(stand, heute, 62).filter(function (f) {
+      return monatVonDatum(f.datum) === monat && f.datum > heute;
+    });
+  }
+
+  /* Summe der Ausgaben aus kommendeFixkostenImMonat: was im Rest des Monats noch fix abgezogen wird.
+     Eine fällige Schlussrate zählt mit ihrem Schlussbetrag (steckt schon in den Terminen). */
+  function fixkostenNochAbgebuchtCent(stand, monat, heute) {
+    var summe = 0;
+    kommendeFixkostenImMonat(stand, monat, heute).forEach(function (f) {
+      if (f.art === 'ausgabe') { summe += f.betragCent; }
+    });
+    return summe;
+  }
+
   /* Monatssummen der aktiven Fixkosten */
   function fixkostenMonatssummen(stand) {
     var ein = 0, aus = 0;
@@ -416,6 +434,8 @@
     stelleFixkostenSicher: stelleFixkostenSicher,
     loescheBuchung: loescheBuchung,
     naechsteFixkosten: naechsteFixkosten,
+    kommendeFixkostenImMonat: kommendeFixkostenImMonat,
+    fixkostenNochAbgebuchtCent: fixkostenNochAbgebuchtCent,
     fixkostenMonatssummen: fixkostenMonatssummen,
     sparzielFortschritt: sparzielFortschritt,
     exportJSON: exportJSON,

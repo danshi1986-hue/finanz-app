@@ -103,9 +103,8 @@
       return b.fixId && L.monatVonDatum(b.datum) === monat;
     }).sort(function (a, b) { return a.datum < b.datum ? -1 : 1; });
     var heute = L.heuteStr();
-    var kommend = L.naechsteFixkosten(stand, heute, 62).filter(function (f) {
-      return L.monatVonDatum(f.datum) === monat && f.datum > heute;
-    });
+    var kommend = L.kommendeFixkostenImMonat(stand, monat, heute);
+    text('ue-noch-fix', L.centZuText(L.fixkostenNochAbgebuchtCent(stand, monat, heute)));
     if (!gebucht.length && !kommend.length) {
       liste.innerHTML = '<p class="hinweis">Keine Fixkosten eingetragen. Fixkosten legst du im Bereich „Fixkosten“ an.</p>';
       return;

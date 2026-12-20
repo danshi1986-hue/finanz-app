@@ -1,5 +1,5 @@
 /* Chantis Finanzen – Service Worker: App-Dateien offline verfügbar. */
-var CACHE = 'chantis-finanzen-v3';
+var CACHE = 'chantis-finanzen-v4';
 var DATEIEN = [
   './',
   'index.html',
