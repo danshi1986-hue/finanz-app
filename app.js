@@ -15,6 +15,16 @@
     stand.designDunkelMigration = true;
   }
 
+  /* Einmalige Bereinigung (20.12.2026): Früher wurden Fixkosten-Buchungen schon
+     beim Anlegen gebucht, auch wenn ihr Tag im Monat noch in der Zukunft lag.
+     Solche noch nicht fälligen Auto-Buchungen werden einmalig entfernt – der
+     Termin bleibt als „kommt noch“ bestehen und wird erst am Fälligkeitstag
+     gebucht. Manuelle Buchungen und die Übersprungen-Liste bleiben unberührt. */
+  if (stand.fixZukunftBereinigung !== true) {
+    L.bereinigeZukuenftigeFixBuchungen(stand);
+    stand.fixZukunftBereinigung = true;
+  }
+
   var ui = {
     ansicht: 'uebersicht',
     buchungenMonat: L.aktuellesMonat(),
@@ -704,6 +714,10 @@
     leser.onload = function () {
       try {
         stand = L.importJSON(String(leser.result));
+        if (stand.fixZukunftBereinigung !== true) {
+          L.bereinigeZukuenftigeFixBuchungen(stand);
+          stand.fixZukunftBereinigung = true;
+        }
         L.stelleFixkostenSicher(stand, L.aktuellesMonat());
         document.documentElement.setAttribute('data-theme', stand.design === 'dunkel' ? 'dunkel' : 'hell');
         speichern();

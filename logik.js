@@ -127,6 +127,7 @@
       sparziel: null,
       design: 'dunkel',
       designDunkelMigration: true, /* neuer Stand startet dunkel, keine Migration nötig */
+      fixZukunftBereinigung: true, /* neuer Stand hat keine zukünftigen Fix-Buchungen, keine Bereinigung nötig */
       fixFilter: 'alle' /* Ansicht der Fixkosten: 'alle' | 'ausgabe' | 'einnahme' */
     };
   }
@@ -241,8 +242,14 @@
     return notiz ? notiz + ' · Schlussrate' : 'Schlussrate';
   }
 
-  /* Erzeugt fehlende Fixkosten-Buchungen bis einschl. bisMonat. Gibt Anzahl neuer Buchungen zurück. */
-  function stelleFixkostenSicher(stand, bisMonat) {
+  /* Erzeugt fehlende Fixkosten-Buchungen bis einschl. bisMonat – aber nur für
+     Termine, die schon fällig sind (Buchungsdatum <= heute). Zukünftige Termine
+     bleiben Termine (Übersicht: „kommt noch“ / „Noch abgebucht“) und werden erst
+     an ihrem Fälligkeitstag gebucht, wenn die App dann startet.
+     „heute“ ist optional (Testbarkeit); Standard ist der echte heutige Tag.
+     Gibt die Anzahl neuer Buchungen zurück. */
+  function stelleFixkostenSicher(stand, bisMonat, heute) {
+    heute = heute || heuteStr();
     var neu = 0;
     stand.fixkosten.forEach(function (fix) {
       if (!fix.aktiv) { return; }
@@ -253,14 +260,15 @@
         schutz += 1;
         var schluessel = fix.id + '|' + m;
         var vorhanden = stand.buchungen.some(function (b) { return b.fixId === fix.id && monatVonDatum(b.datum) === m; });
-        if (!vorhanden && stand.uebersprungen.indexOf(schluessel) < 0) {
+        var datum = fixDatumImMonat(fix, m);
+        if (!vorhanden && stand.uebersprungen.indexOf(schluessel) < 0 && datum <= heute) {
           var schlussrate = schlussrateImMonat(fix, m);
           stand.buchungen.push({
             id: idNeu('b'),
             art: fix.art,
             betragCent: schlussrate !== null ? schlussrate : fix.betragCent,
             kategorieId: fix.kategorieId,
-            datum: fixDatumImMonat(fix, m),
+            datum: datum,
             notiz: fixNotiz(fix, schlussrate !== null),
             fixId: fix.id
           });
@@ -270,6 +278,22 @@
       }
     });
     return neu;
+  }
+
+  /* Einmalige Bereinigung (Umstellung 20.12.2026): Entfernt automatisch erzeugte
+     Fix-Buchungen, deren Datum noch in der Zukunft liegt (sie wurden früher schon
+     beim Anlegen der Fixkosten gebucht, obwohl das Geld noch nicht abgegangen ist).
+     Manuelle Buchungen (ohne fixId) und fällige/vergangene Fix-Buchungen bleiben.
+     Die Übersprungen-Liste wird NICHT angefasst: Gelöschte Termine bleiben
+     gelöscht, und entfernte Zukunfts-Termine werden an ihrem Fälligkeitstag
+     ganz normal neu gebucht. Gibt die Anzahl entfernter Buchungen zurück. */
+  function bereinigeZukuenftigeFixBuchungen(stand, heute) {
+    heute = heute || heuteStr();
+    var vorher = stand.buchungen.length;
+    stand.buchungen = stand.buchungen.filter(function (b) {
+      return !(b.fixId && b.datum > heute);
+    });
+    return vorher - stand.buchungen.length;
   }
 
   /* Buchung löschen. Fix-Buchungen werden als "übersprungen" gemerkt, damit sie nicht neu entstehen. */
@@ -404,6 +428,9 @@
     stand.design = daten.design === 'dunkel' ? 'dunkel' : 'hell';
     /* Merker der einmaligen Dunkel-Umstellung: fehlt er (alte Daten), ist die Migration noch offen. */
     stand.designDunkelMigration = daten.designDunkelMigration === true;
+    /* Merker der einmaligen Bereinigung zukünftiger Fix-Buchungen: fehlt er
+       (alte Daten), ist die Bereinigung beim nächsten Start noch offen. */
+    stand.fixZukunftBereinigung = daten.fixZukunftBereinigung === true;
     stand.fixFilter = (daten.fixFilter === 'ausgabe' || daten.fixFilter === 'einnahme') ? daten.fixFilter : 'alle';
     return stand;
   }
@@ -436,6 +463,7 @@
     fixDatumImMonat: fixDatumImMonat,
     schlussrateImMonat: schlussrateImMonat,
     stelleFixkostenSicher: stelleFixkostenSicher,
+    bereinigeZukuenftigeFixBuchungen: bereinigeZukuenftigeFixBuchungen,
     loescheBuchung: loescheBuchung,
     naechsteFixkosten: naechsteFixkosten,
     kommendeFixkostenImMonat: kommendeFixkostenImMonat,
