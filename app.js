@@ -54,7 +54,14 @@
 
   function el(id) { return document.getElementById(id); }
 
-  function text(id, wert) { el(id).textContent = wert; }
+  /* Null-sicher: Fehlt ein Element in einer veralteten App-Hülle (gemischter
+     Stand aus dem Zwischenspeicher, z. B. index.html vor v4 ohne die vierte
+     Anzeige „Noch abgebucht“), darf das Setzen eines Werts nichts abbrechen –
+     sonst lief z. B. die ganze Übersichts-Karte leer (Fehlerfall v8). */
+  function text(id, wert) {
+    var e = el(id);
+    if (e) { e.textContent = wert; }
+  }
 
   function betragMitVorzeichen(b) {
     return (b.art === 'einnahme' ? '+' : '−') + ' ' + L.centZuText(b.betragCent);
@@ -95,16 +102,22 @@
     text('ue-einnahmen', L.centZuText(s.einnahmen));
     text('ue-ausgaben', L.centZuText(s.ausgaben));
     var saldoEl = el('ue-saldo');
-    saldoEl.textContent = L.centZuText(s.saldo);
-    saldoEl.className = 'zahl-wert ' + (s.saldo >= 0 ? 'einnahme' : 'ausgabe');
+    if (saldoEl) {
+      saldoEl.textContent = L.centZuText(s.saldo);
+      saldoEl.className = 'zahl-wert ' + (s.saldo >= 0 ? 'einnahme' : 'ausgabe');
+    }
     text('ue-kontostand', L.centZuText(L.kontostand(stand)));
 
     var ziel = L.sparzielFortschritt(stand);
-    el('ue-sparziel-karte').classList.toggle('versteckt', !ziel);
-    if (ziel) {
-      text('ue-sparziel-name', ziel.name);
-      el('ue-sparziel-balken').style.width = ziel.prozent + '%';
-      text('ue-sparziel-text', L.centZuText(ziel.gespartCent) + ' von ' + L.centZuText(ziel.zielCent) + ' (' + ziel.prozent + ' %)');
+    var zielKarte = el('ue-sparziel-karte');
+    if (zielKarte) {
+      zielKarte.classList.toggle('versteckt', !ziel);
+      if (ziel) {
+        text('ue-sparziel-name', ziel.name);
+        var zielBalken = el('ue-sparziel-balken');
+        if (zielBalken) { zielBalken.style.width = ziel.prozent + '%'; }
+        text('ue-sparziel-text', L.centZuText(ziel.gespartCent) + ' von ' + L.centZuText(ziel.zielCent) + ' (' + ziel.prozent + ' %)');
+      }
     }
 
     var liste = el('ue-fix-liste');
