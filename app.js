@@ -291,6 +291,20 @@
   /* ---------- Fixkosten ---------- */
   var FIX_FILTER_WERTE = ['alle', 'ausgabe', 'einnahme'];
 
+  /* Die Filter-Knöpfe gibt es erst seit v5. Fehlen sie in einer veralteten
+     App-Hülle (gemischter Stand aus dem Zwischenspeicher: alte index.html,
+     neues app.js), darf das die Ansicht nicht lahmlegen: Knopf-Zugriffe
+     laufen deshalb über diese sicheren Helfer, und die Liste wird dann
+     einfach mit dem Filter „Alle“ gezeichnet. */
+  function filterKnopfMarkieren(id, aktiv) {
+    var knopf = el(id);
+    if (knopf) { knopf.classList.toggle('aktiv', aktiv); }
+  }
+  function filterKnopfKlick(id, wert) {
+    var knopf = el(id);
+    if (knopf) { knopf.addEventListener('click', function () { setzeFixFilter(wert); }); }
+  }
+
   function aktuellerFixFilter() {
     return FIX_FILTER_WERTE.indexOf(stand.fixFilter) >= 0 ? stand.fixFilter : 'alle';
   }
@@ -301,9 +315,12 @@
 
   function zeichneFixkosten() {
     var filter = aktuellerFixFilter();
-    el('fix-filter-alle').classList.toggle('aktiv', filter === 'alle');
-    el('fix-filter-ausgaben').classList.toggle('aktiv', filter === 'ausgabe');
-    el('fix-filter-einnahmen').classList.toggle('aktiv', filter === 'einnahme');
+    /* Ohne Filter-Knöpfe (veraltete Hülle) gibt es kein Umschalten –
+       dann immer alle Einträge zeigen statt einer gefilterten Auswahl. */
+    if (!el('fix-filter-alle')) { filter = 'alle'; }
+    filterKnopfMarkieren('fix-filter-alle', filter === 'alle');
+    filterKnopfMarkieren('fix-filter-ausgaben', filter === 'ausgabe');
+    filterKnopfMarkieren('fix-filter-einnahmen', filter === 'einnahme');
     var summen = L.fixkostenMonatssummen({
       fixkosten: stand.fixkosten.filter(function (fix) { return filter === 'alle' || fix.art === filter; })
     });
@@ -367,9 +384,9 @@
     speichern();
     zeichneFixkosten();
   }
-  el('fix-filter-alle').addEventListener('click', function () { setzeFixFilter('alle'); });
-  el('fix-filter-ausgaben').addEventListener('click', function () { setzeFixFilter('ausgabe'); });
-  el('fix-filter-einnahmen').addEventListener('click', function () { setzeFixFilter('einnahme'); });
+  filterKnopfKlick('fix-filter-alle', 'alle');
+  filterKnopfKlick('fix-filter-ausgaben', 'ausgabe');
+  filterKnopfKlick('fix-filter-einnahmen', 'einnahme');
 
   function setzeFixArt(art) {
     fixFormular.art = art;

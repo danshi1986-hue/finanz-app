@@ -1,5 +1,5 @@
 /* Chantis Finanzen – Service Worker: App-Dateien offline verfügbar. */
-var CACHE = 'chantis-finanzen-v5';
+var CACHE = 'chantis-finanzen-v6';
 var DATEIEN = [
   './',
   'index.html',
@@ -13,8 +13,13 @@ var DATEIEN = [
 
 self.addEventListener('install', function (ereignis) {
   ereignis.waitUntil(
-    caches.open(CACHE).then(function (cache) { return cache.addAll(DATEIEN); })
-      .then(function () { return self.skipWaiting(); })
+    caches.open(CACHE).then(function (cache) {
+      /* { cache: 'reload' }: alle Dateien frisch vom Server holen statt aus dem
+         HTTP-Zwischenspeicher. Sonst kann eine gemischte Hülle entstehen
+         (z. B. alte index.html ohne Filter-Knöpfe + neues app.js), die eine
+         Ansicht leer laufen lässt. */
+      return cache.addAll(DATEIEN.map(function (u) { return new Request(u, { cache: 'reload' }); }));
+    }).then(function () { return self.skipWaiting(); })
   );
 });
 
@@ -31,7 +36,9 @@ self.addEventListener('activate', function (ereignis) {
 self.addEventListener('fetch', function (ereignis) {
   if (ereignis.request.method !== 'GET') { return; }
   ereignis.respondWith(
-    caches.match(ereignis.request).then(function (treffer) {
+    /* Nur im aktuellen Cache suchen – Treffer aus alten Cache-Versionen
+       könnten eine gemischte App-Hülle ergeben. */
+    caches.match(ereignis.request, { cacheName: CACHE }).then(function (treffer) {
       if (treffer) { return treffer; }
       return fetch(ereignis.request).then(function (antwort) {
         var kopie = antwort.clone();
