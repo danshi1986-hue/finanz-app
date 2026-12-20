@@ -204,15 +204,18 @@
     </div>
     <label class="feld-beschriftung" for="f-betrag">2. Betrag (€)</label>
     <input type="text" inputmode="decimal" id="f-betrag" class="feld betrag-feld" placeholder="0,00">
-    <span class="feld-beschriftung">3. Kategorie</span>
+    <label class="feld-beschriftung" for="f-schlussrate">3. Schlussrate (€, freiwillig)</label>
+    <input type="text" inputmode="decimal" id="f-schlussrate" class="feld betrag-feld" placeholder="0,00">
+    <p class="hinweis">Nur bei Ratenzahlung: Betrag der letzten Rate, falls er vom normalen Betrag abweicht. Die Schlussrate wird im letzten Monat (Feld 7) eingetragen – sie braucht also einen letzten Monat.</p>
+    <span class="feld-beschriftung">4. Kategorie</span>
     <div class="kat-raster" id="f-kategorien"></div>
-    <label class="feld-beschriftung" for="f-tag">4. Tag im Monat (1–31)</label>
+    <label class="feld-beschriftung" for="f-tag">5. Tag im Monat (1–31)</label>
     <input type="number" id="f-tag" class="feld" min="1" max="31" step="1" value="1">
-    <label class="feld-beschriftung" for="f-start">5. Erster Monat</label>
+    <label class="feld-beschriftung" for="f-start">6. Erster Monat</label>
     <input type="month" id="f-start" class="feld">
-    <label class="feld-beschriftung" for="f-ende">6. Letzter Monat (leer = ohne Ende)</label>
+    <label class="feld-beschriftung" for="f-ende">7. Letzter Monat (leer = ohne Ende)</label>
     <input type="month" id="f-ende" class="feld">
-    <label class="feld-beschriftung" for="f-notiz">7. Bezeichnung (freiwillig)</label>
+    <label class="feld-beschriftung" for="f-notiz">8. Bezeichnung (freiwillig)</label>
     <input type="text" id="f-notiz" class="feld" maxlength="80" placeholder="z. B. Miete, Handyvertrag">
     <label class="pruef-zeile"><input type="checkbox" id="f-aktiv" checked> Aktiv (wird jeden Monat eingetragen)</label>
     <p class="fehler-text versteckt" id="f-fehler"></p>

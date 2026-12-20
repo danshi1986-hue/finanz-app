@@ -308,6 +308,7 @@
       unter.className = 'listen-status';
       unter.textContent = 'Jeden Monat am ' + fix.tag + '. · ab ' + L.monatAnzeigen(fix.startMonat) +
         (fix.endeMonat ? ' · bis ' + L.monatAnzeigen(fix.endeMonat) : ' · ohne Ende') +
+        (fix.schlussrateCent ? ' · Schlussrate: ' + L.centZuText(fix.schlussrateCent) + ' (letzter Monat)' : '') +
         (fix.aktiv ? '' : ' · pausiert');
       links.appendChild(titel);
       links.appendChild(document.createElement('br'));
@@ -351,6 +352,7 @@
     fixFormular.kategorieId = fix ? fix.kategorieId : null;
     setzeFixArt(fix ? fix.art : 'ausgabe');
     el('f-betrag').value = fix ? L.centZuEingabe(fix.betragCent) : '';
+    el('f-schlussrate').value = fix && fix.schlussrateCent ? L.centZuEingabe(fix.schlussrateCent) : '';
     el('f-tag').value = fix ? fix.tag : 1;
     el('f-start').value = fix ? fix.startMonat : L.aktuellesMonat();
     el('f-ende').value = fix && fix.endeMonat ? fix.endeMonat : '';
@@ -365,12 +367,16 @@
 
   el('f-speichern').addEventListener('click', function () {
     var cent = L.betragZuCent(el('f-betrag').value);
+    var schlussrateText = el('f-schlussrate').value.trim();
+    var schlussrate = schlussrateText ? L.betragZuCent(schlussrateText) : null;
     var tag = parseInt(el('f-tag').value, 10);
     var start = el('f-start').value;
     var ende = el('f-ende').value || null;
     var fehler = el('f-fehler');
     var meldung = null;
     if (cent === null || cent <= 0) { meldung = 'Bitte einen Betrag über 0 € eingeben.'; }
+    else if (schlussrateText && (schlussrate === null || schlussrate <= 0)) { meldung = 'Bitte eine gültige Schlussrate über 0 € eingeben oder das Feld leer lassen.'; }
+    else if (schlussrate !== null && !ende) { meldung = 'Die Schlussrate gilt für den letzten Monat – bitte auch den letzten Monat (Feld 7) eintragen.'; }
     else if (!fixFormular.kategorieId) { meldung = 'Bitte eine Kategorie antippen.'; }
     else if (!(tag >= 1 && tag <= 31)) { meldung = 'Bitte einen Tag zwischen 1 und 31 eingeben.'; }
     else if (!start) { meldung = 'Bitte den ersten Monat wählen.'; }
@@ -382,7 +388,7 @@
     }
     var daten = {
       art: fixFormular.art, betragCent: cent, kategorieId: fixFormular.kategorieId,
-      tag: tag, startMonat: start, endeMonat: ende,
+      tag: tag, startMonat: start, endeMonat: ende, schlussrateCent: schlussrate,
       notiz: el('f-notiz').value.trim(), aktiv: el('f-aktiv').checked
     };
     if (fixFormular.fixId) {

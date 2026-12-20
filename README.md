@@ -6,7 +6,7 @@ Einfaches, ruhiges Haushaltsbuch als installierbare Web-App (PWA) – nur Deutsc
 
 1. **Übersicht** – aktueller Monat: Einnahmen, Ausgaben, Übrig; darunter der Kontostand (Startwert + alle Buchungen) und die Fixkosten dieses Monats.
 2. **Buchungen** – alle Einnahmen/Ausgaben je Monat, mit Monats-Navigation. „+ Buchung“ mit festem Formular: Art → Betrag → Kategorie (Antipp-Knöpfe) → Datum → Notiz.
-3. **Fixkosten** – wiederkehrende Buchungen (z. B. Miete, Handyvertrag). Sie werden jeden Monat automatisch als Buchung eingetragen und sind mit „Fix“ markiert. Eine Fix-Buchung für einen Monat löschen geht: Sie entsteht dann nicht erneut.
+3. **Fixkosten** – wiederkehrende Buchungen (z. B. Miete, Handyvertrag). Sie werden jeden Monat automatisch als Buchung eingetragen und sind mit „Fix“ markiert. Eine Fix-Buchung für einen Monat löschen geht: Sie entsteht dann nicht erneut. Bei einer Ratenzahlung kann eine abweichende **Schlussrate** eingetragen werden (braucht einen letzten Monat): Im letzten Monat wird automatisch die Schlussrate gebucht, erkennbar am Vermerk „Schlussrate“.
 4. **Auswertung** – Summen je Kategorie (Monat oder Jahr) als Liste mit Balken und exakten Euro-Beträgen, dazu Monatsvergleich der letzten 12 Monate.
 5. **Einstellungen** – Start-Kontostand und Startdatum, Sparziel, Design hell/dunkel (Standard: dunkel), Kategorien verwalten, Daten sichern/laden (JSON), alle Daten löschen.
 

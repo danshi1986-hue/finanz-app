@@ -223,6 +223,23 @@
     return monat + '-' + zwei(tag);
   }
 
+  /* Schlussrate in Cent, wenn sie für diesen Monat gilt – sonst null.
+     Die Schlussrate gilt nur im letzten Monat (endeMonat) der Laufzeit. */
+  function schlussrateImMonat(fix, monat) {
+    if (fix.endeMonat && monatVergleich(monat, fix.endeMonat) === 0 &&
+        typeof fix.schlussrateCent === 'number' && fix.schlussrateCent > 0) {
+      return fix.schlussrateCent;
+    }
+    return null;
+  }
+
+  /* Buchungs-Notiz einer Fixkosten-Buchung; Schlussraten tragen den Vermerk „Schlussrate“ */
+  function fixNotiz(fix, istSchlussrate) {
+    var notiz = fix.notiz || '';
+    if (!istSchlussrate) { return notiz; }
+    return notiz ? notiz + ' · Schlussrate' : 'Schlussrate';
+  }
+
   /* Erzeugt fehlende Fixkosten-Buchungen bis einschl. bisMonat. Gibt Anzahl neuer Buchungen zurück. */
   function stelleFixkostenSicher(stand, bisMonat) {
     var neu = 0;
@@ -236,13 +253,14 @@
         var schluessel = fix.id + '|' + m;
         var vorhanden = stand.buchungen.some(function (b) { return b.fixId === fix.id && monatVonDatum(b.datum) === m; });
         if (!vorhanden && stand.uebersprungen.indexOf(schluessel) < 0) {
+          var schlussrate = schlussrateImMonat(fix, m);
           stand.buchungen.push({
             id: idNeu('b'),
             art: fix.art,
-            betragCent: fix.betragCent,
+            betragCent: schlussrate !== null ? schlussrate : fix.betragCent,
             kategorieId: fix.kategorieId,
             datum: fixDatumImMonat(fix, m),
-            notiz: fix.notiz || '',
+            notiz: fixNotiz(fix, schlussrate !== null),
             fixId: fix.id
           });
           neu += 1;
@@ -280,9 +298,11 @@
         if (fix.endeMonat && monatVergleich(mm, fix.endeMonat) > 0) { continue; }
         var d = fixDatumImMonat(fix, mm);
         if (d >= abDatum && d <= bisDatum) {
+          var schlussrate = schlussrateImMonat(fix, mm);
           treffer.push({
-            fixId: fix.id, datum: d, art: fix.art, betragCent: fix.betragCent,
-            kategorieId: fix.kategorieId, notiz: fix.notiz || ''
+            fixId: fix.id, datum: d, art: fix.art,
+            betragCent: schlussrate !== null ? schlussrate : fix.betragCent,
+            kategorieId: fix.kategorieId, notiz: fixNotiz(fix, schlussrate !== null)
           });
         }
       }
@@ -344,6 +364,7 @@
         id: String(f.id || idNeu('f')), art: f.art, betragCent: Math.round(f.betragCent),
         kategorieId: String(f.kategorieId || ''), tag: Math.min(31, Math.max(1, parseInt(f.tag, 10) || 1)),
         startMonat: f.startMonat, endeMonat: f.endeMonat ? String(f.endeMonat) : null,
+        schlussrateCent: (typeof f.schlussrateCent === 'number' && f.schlussrateCent > 0) ? Math.round(f.schlussrateCent) : null,
         notiz: String(f.notiz || ''), aktiv: f.aktiv !== false
       };
     });
@@ -391,6 +412,7 @@
     kategorienSummen: kategorienSummen,
     monatsVergleich: monatsVergleich,
     fixDatumImMonat: fixDatumImMonat,
+    schlussrateImMonat: schlussrateImMonat,
     stelleFixkostenSicher: stelleFixkostenSicher,
     loescheBuchung: loescheBuchung,
     naechsteFixkosten: naechsteFixkosten,
