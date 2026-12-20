@@ -4,6 +4,11 @@
   var L = window.FinanzLogik;
   var SCHLUESSEL = 'chantis-finanzen-v1';
 
+  /* App-Version: einzige Pflegestelle für die Versionsnummer. Muss zur
+     Cache-Version in sw.js passen (chantis-finanzen-v10 ↔ Anzeige
+     „App-Version: 10“ in den Einstellungen, Element #ein-version). */
+  var APP_VERSION = 10;
+
   var stand = laden();
 
   /* Einmalige Umstellung (20.12.2026): Dunkelmodus wird Standard.
@@ -590,6 +595,7 @@
 
   /* ---------- Einstellungen ---------- */
   function zeichneEinstellungen() {
+    text('ein-version', String(APP_VERSION));
     el('ein-start-saldo').value = L.centZuEingabe(stand.startSaldoCent);
     el('ein-start-datum').value = stand.startDatum;
     el('ein-ziel-name').value = stand.sparziel ? stand.sparziel.name : '';
@@ -782,6 +788,24 @@
   zeigeAnsicht('uebersicht');
 
   if ('serviceWorker' in navigator) {
+    /* Update-Neuladen: Übernimmt ein NEUER Service Worker die Kontrolle
+       (skipWaiting + clients.claim), lädt eine bereits geöffnete Seite sich
+       bisher nicht selbst neu – wer die App nur aus den letzten Apps wieder
+       in den Vordergrund holte, sah weiter die alte App-Hülle (Fehlerfall
+       bei Chanties Freundin: Fixkosten in der Liste, aber nicht in der
+       Übersicht). Deshalb: Bei controllerchange genau EINMAL automatisch
+       neu laden. Der Merker in der sessionStorage verhindert eine
+       Neulade-Schleife; bei der Erstinstallation (noch kein Controller)
+       wird nicht neu geladen. */
+    var hatteController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hatteController) { return; }
+      var schonGeladen = false;
+      try { schonGeladen = sessionStorage.getItem('cf-update-neugeladen') === '1'; } catch (e) { schonGeladen = true; }
+      if (schonGeladen) { return; }
+      try { sessionStorage.setItem('cf-update-neugeladen', '1'); } catch (e) { return; }
+      window.location.reload();
+    });
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('sw.js').catch(function () { /* offline-Kopie optional */ });
     });
