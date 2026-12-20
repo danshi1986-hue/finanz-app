@@ -1,0 +1,25 @@
+# Chantis Finanzen
+
+Einfaches, ruhiges Haushaltsbuch als installierbare Web-App (PWA) – nur Deutsch, ohne Konto, ohne Server. Alle Daten bleiben lokal im Browser des Geräts.
+
+## Bereiche (feste untere Navigation)
+
+1. **Übersicht** – aktueller Monat: Einnahmen, Ausgaben, Übrig; darunter der Kontostand (Startwert + alle Buchungen) und die Fixkosten dieses Monats.
+2. **Buchungen** – alle Einnahmen/Ausgaben je Monat, mit Monats-Navigation. „+ Buchung“ mit festem Formular: Art → Betrag → Kategorie (Antipp-Knöpfe) → Datum → Notiz.
+3. **Fixkosten** – wiederkehrende Buchungen (z. B. Miete, Handyvertrag). Sie werden jeden Monat automatisch als Buchung eingetragen und sind mit „Fix“ markiert. Eine Fix-Buchung für einen Monat löschen geht: Sie entsteht dann nicht erneut.
+4. **Auswertung** – Summen je Kategorie (Monat oder Jahr) als Liste mit Balken und exakten Euro-Beträgen, dazu Monatsvergleich der letzten 12 Monate.
+5. **Einstellungen** – Start-Kontostand und Startdatum, Sparziel, Design hell/dunkel, Kategorien verwalten, Daten sichern/laden (JSON), alle Daten löschen.
+
+## Kategorien (fest und grob)
+
+- Ausgaben: Einkauf, Wohnen, Auto & Verkehr, Handy & Internet, Abos & Verträge, Gesundheit, Freizeit, Kleidung, Geschenke, Sonstiges
+- Einnahmen: Arbeit, Plasmaspende, Verkauf, Sonstiges
+
+Alle Einkäufe laufen unter „Einkauf“ – keine feine Aufschlüsselung. Kategorien lassen sich in den Einstellungen umbenennen und erweitern.
+
+## Technik
+
+- Reine statische Dateien (HTML/CSS/JavaScript), Beträge werden in Cent gerechnet (keine Rundungsfehler), deutsches Zahlenformat.
+- Daten in `localStorage` (Schlüssel `chantis-finanzen-v1`). Kein Login, keine Bank-Anbindung, keine Übertragung an Server.
+- Sicherung über Export/Import (JSON) in den Einstellungen.
+- Tests: `node tests/test-logik.js` und `NODE_PATH=<pfad-zu-jsdom> node tests/test-dom.js`.

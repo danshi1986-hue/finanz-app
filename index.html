@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="hell">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chantis Finanzen</title>
+<meta name="description" content="Einfaches Haushaltsbuch: Einnahmen, Ausgaben, Fixkosten und Auswertung. Alle Daten bleiben auf diesem Gerät.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f4e79">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="kopf">
+  <h1>Chantis Finanzen</h1>
+</header>
+
+<main id="haupt">
+
+  <!-- ÜBERSICHT -->
+  <section id="ansicht-uebersicht" class="ansicht">
+    <h2 id="ue-monat" class="bereich-titel">Aktueller Monat</h2>
+    <div class="zahlen-reihe">
+      <div class="zahl-karte">
+        <span class="zahl-beschriftung">Einnahmen</span>
+        <span class="zahl-wert einnahme" id="ue-einnahmen">0,00 €</span>
+      </div>
+      <div class="zahl-karte">
+        <span class="zahl-beschriftung">Ausgaben</span>
+        <span class="zahl-wert ausgabe" id="ue-ausgaben">0,00 €</span>
+      </div>
+      <div class="zahl-karte">
+        <span class="zahl-beschriftung">Übrig</span>
+        <span class="zahl-wert" id="ue-saldo">0,00 €</span>
+      </div>
+    </div>
+
+    <div class="karte kontostand-karte">
+      <span class="zahl-beschriftung">Kontostand (aus allen Buchungen berechnet)</span>
+      <span class="zahl-wert gross" id="ue-kontostand">0,00 €</span>
+    </div>
+
+    <div class="karte versteckt" id="ue-sparziel-karte">
+      <h3>Sparziel: <span id="ue-sparziel-name"></span></h3>
+      <div class="balken-aussen"><div class="balken-innen" id="ue-sparziel-balken"></div></div>
+      <p class="balken-text" id="ue-sparziel-text"></p>
+      <p class="hinweis">Fortschritt = Kontostand über dem Startwert.</p>
+    </div>
+
+    <div class="karte">
+      <h3>Fixkosten in diesem Monat</h3>
+      <div id="ue-fix-liste"></div>
+    </div>
+  </section>
+
+  <!-- BUCHUNGEN -->
+  <section id="ansicht-buchungen" class="ansicht versteckt">
+    <div class="monat-nav">
+      <button type="button" class="nav-knopf" id="bu-zurueck" aria-label="Monat zurück">◀</button>
+      <h2 class="bereich-titel" id="bu-monat">Monat</h2>
+      <button type="button" class="nav-knopf" id="bu-vor" aria-label="Monat vor">▶</button>
+    </div>
+    <button type="button" class="zweit-knopf" id="bu-heute">Zum aktuellen Monat</button>
+    <p class="summen-zeile" id="bu-summen"></p>
+    <button type="button" class="haupt-knopf" id="bu-neu">+ Buchung</button>
+    <p class="hinweis versteckt" id="bu-zukunft">Dieser Monat liegt in der Zukunft. Fixkosten-Buchungen entstehen automatisch, sobald der Monat beginnt.</p>
+    <div id="bu-liste"></div>
+  </section>
+
+  <!-- FIXKOSTEN -->
+  <section id="ansicht-fixkosten" class="ansicht versteckt">
+    <h2 class="bereich-titel">Fixkosten</h2>
+    <p class="summen-zeile" id="fix-summen"></p>
+    <button type="button" class="haupt-knopf" id="fix-neu">+ Fixkosten</button>
+    <p class="hinweis">Fixkosten werden jeden Monat automatisch als Buchung eingetragen. Sie sind in der Buchungsliste mit „Fix“ markiert.</p>
+    <div id="fix-liste"></div>
+  </section>
+
+  <!-- AUSWERTUNG -->
+  <section id="ansicht-auswertung" class="ansicht versteckt">
+    <h2 class="bereich-titel">Auswertung</h2>
+    <div class="umschalter" role="group" aria-label="Zeitraum wählen">
+      <button type="button" id="aw-modus-monat" class="umschalter-knopf aktiv">Monat</button>
+      <button type="button" id="aw-modus-jahr" class="umschalter-knopf">Jahr</button>
+    </div>
+    <div class="monat-nav">
+      <button type="button" class="nav-knopf" id="aw-zurueck" aria-label="Zeitraum zurück">◀</button>
+      <h3 class="bereich-titel" id="aw-zeitraum">Monat</h3>
+      <button type="button" class="nav-knopf" id="aw-vor" aria-label="Zeitraum vor">▶</button>
+    </div>
+    <p class="summen-zeile" id="aw-summen"></p>
+
+    <div class="karte">
+      <h3>Ausgaben je Kategorie</h3>
+      <div id="aw-kat-ausgaben"></div>
+    </div>
+    <div class="karte">
+      <h3>Einnahmen je Kategorie</h3>
+      <div id="aw-kat-einnahmen"></div>
+    </div>
+    <div class="karte">
+      <h3>Monatsvergleich (letzte 12 Monate)</h3>
+      <div id="aw-vergleich"></div>
+      <p class="hinweis"><span class="legende einnahme"></span> Einnahmen &nbsp; <span class="legende ausgabe"></span> Ausgaben</p>
+    </div>
+  </section>
+
+  <!-- EINSTELLUNGEN -->
+  <section id="ansicht-einstellungen" class="ansicht versteckt">
+    <h2 class="bereich-titel">Einstellungen</h2>
+
+    <div class="karte">
+      <h3>Startwerte</h3>
+      <label class="feld-beschriftung" for="ein-start-saldo">Kontostand am Start (€)</label>
+      <input type="text" inputmode="decimal" id="ein-start-saldo" class="feld" placeholder="0,00">
+      <label class="feld-beschriftung" for="ein-start-datum">Startdatum</label>
+      <input type="date" id="ein-start-datum" class="feld">
+      <button type="button" class="haupt-knopf" id="ein-start-speichern">Startwerte speichern</button>
+      <p class="hinweis">Der Kontostand in der Übersicht = Startwert + alle Buchungen.</p>
+    </div>
+
+    <div class="karte">
+      <h3>Sparziel</h3>
+      <label class="feld-beschriftung" for="ein-ziel-name">Name des Ziels</label>
+      <input type="text" id="ein-ziel-name" class="feld" placeholder="z. B. Urlaub">
+      <label class="feld-beschriftung" for="ein-ziel-betrag">Zielbetrag (€)</label>
+      <input type="text" inputmode="decimal" id="ein-ziel-betrag" class="feld" placeholder="0,00">
+      <button type="button" class="haupt-knopf" id="ein-ziel-speichern">Sparziel speichern</button>
+      <button type="button" class="zweit-knopf" id="ein-ziel-loeschen">Sparziel entfernen</button>
+    </div>
+
+    <div class="karte">
+      <h3>Darstellung</h3>
+      <div class="umschalter" role="group" aria-label="Design wählen">
+        <button type="button" id="ein-design-hell" class="umschalter-knopf">Hell</button>
+        <button type="button" id="ein-design-dunkel" class="umschalter-knopf">Dunkel</button>
+      </div>
+    </div>
+
+    <div class="karte">
+      <h3>Kategorien – Ausgaben</h3>
+      <div id="ein-kat-ausgaben"></div>
+      <button type="button" class="zweit-knopf" id="ein-kat-neu-ausgabe">+ Kategorie (Ausgaben)</button>
+      <h3>Kategorien – Einnahmen</h3>
+      <div id="ein-kat-einnahmen"></div>
+      <button type="button" class="zweit-knopf" id="ein-kat-neu-einnahme">+ Kategorie (Einnahmen)</button>
+    </div>
+
+    <div class="karte">
+      <h3>Meine Daten</h3>
+      <p class="hinweis">Alle Daten liegen nur auf diesem Gerät in dieser App. Es gibt kein Konto und keine Übertragung an einen Server.</p>
+      <button type="button" class="zweit-knopf" id="ein-export">Daten sichern (Export)</button>
+      <label class="zweit-knopf datei-knopf" for="ein-import-datei">Gesicherte Daten laden (Import)</label>
+      <input type="file" id="ein-import-datei" accept=".json,application/json" class="versteckt">
+      <button type="button" class="gefahr-knopf" id="ein-alles-loeschen">Alle Daten löschen</button>
+      <p class="hinweis" id="ein-meldung" role="status"></p>
+    </div>
+  </section>
+</main>
+
+<!-- FUSSNAVIGATION -->
+<nav class="fussnav" aria-label="Hauptbereiche">
+  <button type="button" class="fussnav-knopf aktiv" data-ansicht="uebersicht"><span class="fussnav-symbol">▦</span>Übersicht</button>
+  <button type="button" class="fussnav-knopf" data-ansicht="buchungen"><span class="fussnav-symbol">☰</span>Buchungen</button>
+  <button type="button" class="fussnav-knopf" data-ansicht="fixkosten"><span class="fussnav-symbol">↻</span>Fixkosten</button>
+  <button type="button" class="fussnav-knopf" data-ansicht="auswertung"><span class="fussnav-symbol">▤</span>Auswertung</button>
+  <button type="button" class="fussnav-knopf" data-ansicht="einstellungen"><span class="fussnav-symbol">⚙</span>Einstellungen</button>
+</nav>
+
+<!-- FORMULAR: BUCHUNG -->
+<div id="blatt-buchung" class="blatt-verdeckung versteckt">
+  <div class="blatt" role="dialog" aria-labelledby="buchung-titel">
+    <h2 id="buchung-titel">Neue Buchung</h2>
+    <span class="feld-beschriftung">1. Art</span>
+    <div class="umschalter" role="group" aria-label="Art wählen">
+      <button type="button" id="b-art-ausgabe" class="umschalter-knopf">Ausgabe</button>
+      <button type="button" id="b-art-einnahme" class="umschalter-knopf">Einnahme</button>
+    </div>
+    <label class="feld-beschriftung" for="b-betrag">2. Betrag (€)</label>
+    <input type="text" inputmode="decimal" id="b-betrag" class="feld betrag-feld" placeholder="0,00">
+    <span class="feld-beschriftung">3. Kategorie</span>
+    <div class="kat-raster" id="b-kategorien"></div>
+    <label class="feld-beschriftung" for="b-datum">4. Datum</label>
+    <input type="date" id="b-datum" class="feld">
+    <label class="feld-beschriftung" for="b-notiz">5. Notiz (freiwillig)</label>
+    <input type="text" id="b-notiz" class="feld" maxlength="80">
+    <p class="fehler-text versteckt" id="b-fehler"></p>
+    <button type="button" class="haupt-knopf" id="b-speichern">Speichern</button>
+    <button type="button" class="gefahr-knopf versteckt" id="b-loeschen">Buchung löschen</button>
+    <button type="button" class="zweit-knopf" id="b-abbrechen">Abbrechen</button>
+  </div>
+</div>
+
+<!-- FORMULAR: FIXKOSTEN -->
+<div id="blatt-fix" class="blatt-verdeckung versteckt">
+  <div class="blatt" role="dialog" aria-labelledby="fix-titel">
+    <h2 id="fix-titel">Neue Fixkosten</h2>
+    <span class="feld-beschriftung">1. Art</span>
+    <div class="umschalter" role="group" aria-label="Art wählen">
+      <button type="button" id="f-art-ausgabe" class="umschalter-knopf">Ausgabe</button>
+      <button type="button" id="f-art-einnahme" class="umschalter-knopf">Einnahme</button>
+    </div>
+    <label class="feld-beschriftung" for="f-betrag">2. Betrag (€)</label>
+    <input type="text" inputmode="decimal" id="f-betrag" class="feld betrag-feld" placeholder="0,00">
+    <span class="feld-beschriftung">3. Kategorie</span>
+    <div class="kat-raster" id="f-kategorien"></div>
+    <label class="feld-beschriftung" for="f-tag">4. Tag im Monat (1–31)</label>
+    <input type="number" id="f-tag" class="feld" min="1" max="31" step="1" value="1">
+    <label class="feld-beschriftung" for="f-start">5. Erster Monat</label>
+    <input type="month" id="f-start" class="feld">
+    <label class="feld-beschriftung" for="f-ende">6. Letzter Monat (leer = ohne Ende)</label>
+    <input type="month" id="f-ende" class="feld">
+    <label class="feld-beschriftung" for="f-notiz">7. Bezeichnung (freiwillig)</label>
+    <input type="text" id="f-notiz" class="feld" maxlength="80" placeholder="z. B. Miete, Handyvertrag">
+    <label class="pruef-zeile"><input type="checkbox" id="f-aktiv" checked> Aktiv (wird jeden Monat eingetragen)</label>
+    <p class="fehler-text versteckt" id="f-fehler"></p>
+    <button type="button" class="haupt-knopf" id="f-speichern">Speichern</button>
+    <button type="button" class="gefahr-knopf versteckt" id="f-loeschen">Fixkosten löschen</button>
+    <button type="button" class="zweit-knopf" id="f-abbrechen">Abbrechen</button>
+  </div>
+</div>
+
+<!-- FORMULAR: KATEGORIE -->
+<div id="blatt-kategorie" class="blatt-verdeckung versteckt">
+  <div class="blatt" role="dialog" aria-labelledby="kat-titel">
+    <h2 id="kat-titel">Kategorie</h2>
+    <label class="feld-beschriftung" for="k-name">Name</label>
+    <input type="text" id="k-name" class="feld" maxlength="40">
+    <p class="fehler-text versteckt" id="k-fehler"></p>
+    <button type="button" class="haupt-knopf" id="k-speichern">Speichern</button>
+    <button type="button" class="zweit-knopf" id="k-abbrechen">Abbrechen</button>
+  </div>
+</div>
+
+<!-- RÜCKFRAGE -->
+<div id="blatt-frage" class="blatt-verdeckung versteckt">
+  <div class="blatt" role="alertdialog" aria-labelledby="frage-text">
+    <h2 id="frage-text">Wirklich löschen?</h2>
+    <p id="frage-detail"></p>
+    <button type="button" class="gefahr-knopf" id="frage-ja">Ja, löschen</button>
+    <button type="button" class="zweit-knopf" id="frage-nein">Abbrechen</button>
+  </div>
+</div>
+
+<script src="logik.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

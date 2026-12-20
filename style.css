@@ -1,0 +1,257 @@
+/* Chantis Finanzen – ruhiges, festes Design. Keine Animationen, keine Überraschungen. */
+:root {
+  --hintergrund: #f2f5f8;
+  --karte: #ffffff;
+  --text: #1c2733;
+  --text-leise: #5a6a78;
+  --linie: #d4dde4;
+  --haupt: #1f4e79;
+  --haupt-text: #ffffff;
+  --einnahme: #1e7a34;
+  --ausgabe: #b03030;
+  --fehler: #b03030;
+  --knopf-leise: #e4ebf1;
+}
+
+html[data-theme="dunkel"] {
+  --hintergrund: #12181f;
+  --karte: #1d2733;
+  --text: #e8eef3;
+  --text-leise: #9db0c0;
+  --linie: #33424f;
+  --haupt: #3f74a8;
+  --haupt-text: #ffffff;
+  --einnahme: #4cc36a;
+  --ausgabe: #e07a7a;
+  --fehler: #e07a7a;
+  --knopf-leise: #2a3745;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--hintergrund);
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.45;
+  padding-bottom: 92px;
+}
+
+.kopf {
+  background: var(--haupt);
+  color: var(--haupt-text);
+  padding: 16px;
+}
+.kopf h1 { margin: 0; font-size: 22px; font-weight: 700; }
+
+main { max-width: 720px; margin: 0 auto; padding: 16px; }
+
+.versteckt { display: none !important; }
+
+.bereich-titel { font-size: 20px; margin: 4px 0 12px; }
+
+h3 { font-size: 17px; margin: 0 0 10px; }
+
+.karte {
+  background: var(--karte);
+  border: 1px solid var(--linie);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.zahlen-reihe { display: flex; gap: 10px; margin-bottom: 14px; }
+.zahl-karte {
+  flex: 1;
+  background: var(--karte);
+  border: 1px solid var(--linie);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.zahl-beschriftung { font-size: 14px; color: var(--text-leise); }
+.zahl-wert { font-size: 24px; font-weight: 700; }
+.zahl-wert.gross { font-size: 32px; }
+.zahl-wert.einnahme, .listen-betrag.einnahme { color: var(--einnahme); }
+.zahl-wert.ausgabe, .listen-betrag.ausgabe { color: var(--ausgabe); }
+
+.kontostand-karte { display: flex; flex-direction: column; gap: 4px; }
+
+.balken-aussen {
+  background: var(--knopf-leise);
+  border-radius: 6px;
+  height: 16px;
+  overflow: hidden;
+}
+.balken-innen { background: var(--haupt); height: 100%; width: 0; }
+.balken-innen.einnahme { background: var(--einnahme); }
+.balken-innen.ausgabe { background: var(--ausgabe); }
+.balken-text { font-weight: 700; margin: 8px 0 0; }
+
+.hinweis { color: var(--text-leise); font-size: 14px; }
+.fehler-text { color: var(--fehler); font-weight: 600; }
+
+.summen-zeile { font-size: 16px; font-weight: 600; margin: 6px 0 12px; }
+
+.haupt-knopf, .zweit-knopf, .gefahr-knopf {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  font-size: 18px;
+  font-weight: 700;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  margin: 10px 0;
+  text-align: center;
+}
+.haupt-knopf { background: var(--haupt); color: var(--haupt-text); }
+.zweit-knopf { background: var(--knopf-leise); color: var(--text); border-color: var(--linie); }
+.gefahr-knopf { background: transparent; color: var(--fehler); border-color: var(--fehler); }
+.datei-knopf { cursor: pointer; }
+
+.klein-knopf {
+  padding: 8px 12px;
+  font-size: 15px;
+  border-radius: 8px;
+  border: 1px solid var(--linie);
+  background: var(--knopf-leise);
+  color: var(--text);
+  cursor: pointer;
+  margin-left: 8px;
+}
+.klein-knopf:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.listen-zeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  background: var(--karte);
+  border: 1px solid var(--linie);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  font-size: 16px;
+  color: var(--text);
+  text-align: left;
+}
+.listen-knopf { cursor: pointer; font: inherit; }
+.listen-text { flex: 1; }
+.listen-status { color: var(--text-leise); font-size: 14px; }
+.listen-betrag { font-weight: 700; white-space: nowrap; }
+
+.monat-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.monat-nav .bereich-titel { margin: 0; text-align: center; flex: 1; }
+.nav-knopf {
+  width: 52px; height: 44px;
+  font-size: 18px;
+  border-radius: 10px;
+  border: 1px solid var(--linie);
+  background: var(--knopf-leise);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.umschalter { display: flex; gap: 8px; margin: 8px 0 12px; }
+.umschalter-knopf {
+  flex: 1;
+  padding: 12px;
+  font-size: 17px;
+  font-weight: 600;
+  border-radius: 10px;
+  border: 1px solid var(--linie);
+  background: var(--karte);
+  color: var(--text);
+  cursor: pointer;
+}
+.umschalter-knopf.aktiv { background: var(--haupt); color: var(--haupt-text); border-color: var(--haupt); }
+
+.feld-beschriftung { display: block; font-weight: 600; margin: 14px 0 6px; }
+.feld {
+  width: 100%;
+  padding: 13px;
+  font-size: 18px;
+  border: 1px solid var(--linie);
+  border-radius: 10px;
+  background: var(--karte);
+  color: var(--text);
+}
+.betrag-feld { font-size: 26px; font-weight: 700; }
+
+.kat-raster { display: flex; flex-wrap: wrap; gap: 8px; }
+.kat-knopf {
+  padding: 12px 16px;
+  font-size: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--linie);
+  background: var(--karte);
+  color: var(--text);
+  cursor: pointer;
+}
+.kat-knopf.aktiv { background: var(--haupt); color: var(--haupt-text); border-color: var(--haupt); }
+
+.pruef-zeile { display: block; margin: 14px 0 4px; font-size: 16px; }
+.pruef-zeile input { width: 22px; height: 22px; vertical-align: -4px; margin-right: 8px; }
+
+.kat-zeile { margin-bottom: 12px; }
+.kat-kopf { display: flex; justify-content: space-between; margin-bottom: 4px; }
+
+.vergleich-zeile { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.vergleich-name { width: 52px; font-size: 14px; color: var(--text-leise); flex-shrink: 0; }
+.vergleich-spur { flex: 1; display: flex; align-items: center; gap: 8px; }
+.vergleich-balken { height: 12px; border-radius: 4px; min-width: 0; }
+.vergleich-balken.einnahme { background: var(--einnahme); }
+.vergleich-balken.ausgabe { background: var(--ausgabe); }
+.vergleich-wert { font-size: 13px; color: var(--text-leise); white-space: nowrap; }
+.legende { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; }
+.legende.einnahme { background: var(--einnahme); }
+.legende.ausgabe { background: var(--ausgabe); }
+
+.fussnav {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  background: var(--karte);
+  border-top: 1px solid var(--linie);
+  z-index: 20;
+}
+.fussnav-knopf {
+  flex: 1;
+  padding: 10px 2px 12px;
+  background: none;
+  border: none;
+  color: var(--text-leise);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.fussnav-symbol { font-size: 21px; line-height: 1; }
+.fussnav-knopf.aktiv { color: var(--haupt); }
+
+.blatt-verdeckung {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 18, 26, 0.55);
+  z-index: 30;
+  overflow-y: auto;
+  padding: 18px 12px 30px;
+}
+.blatt {
+  background: var(--karte);
+  color: var(--text);
+  border-radius: 12px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 18px;
+}
+.blatt h2 { margin-top: 0; font-size: 20px; }
