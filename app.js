@@ -5,6 +5,16 @@
   var SCHLUESSEL = 'chantis-finanzen-v1';
 
   var stand = laden();
+
+  /* Einmalige Umstellung (20.12.2026): Dunkelmodus wird Standard.
+     Eine bereits gespeicherte Design-Einstellung wird genau einmal auf
+     „dunkel" gesetzt (Merker im Stand). Danach bleibt die Auswahl in den
+     Einstellungen frei veränderbar. */
+  if (stand.designDunkelMigration !== true) {
+    stand.design = 'dunkel';
+    stand.designDunkelMigration = true;
+  }
+
   var ui = {
     ansicht: 'uebersicht',
     buchungenMonat: L.aktuellesMonat(),
@@ -644,7 +654,7 @@
       frage('Wirklich alles löschen?', 'Letzte Rückfrage: Danach ist die App leer wie am ersten Tag.', function () {
         stand = L.neuerStand();
         speichern();
-        document.documentElement.setAttribute('data-theme', 'hell');
+        document.documentElement.setAttribute('data-theme', 'dunkel');
         ui.buchungenMonat = L.aktuellesMonat();
         zeigeAnsicht('uebersicht');
       });

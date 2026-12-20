@@ -8,7 +8,7 @@ Einfaches, ruhiges Haushaltsbuch als installierbare Web-App (PWA) – nur Deutsc
 2. **Buchungen** – alle Einnahmen/Ausgaben je Monat, mit Monats-Navigation. „+ Buchung“ mit festem Formular: Art → Betrag → Kategorie (Antipp-Knöpfe) → Datum → Notiz.
 3. **Fixkosten** – wiederkehrende Buchungen (z. B. Miete, Handyvertrag). Sie werden jeden Monat automatisch als Buchung eingetragen und sind mit „Fix“ markiert. Eine Fix-Buchung für einen Monat löschen geht: Sie entsteht dann nicht erneut.
 4. **Auswertung** – Summen je Kategorie (Monat oder Jahr) als Liste mit Balken und exakten Euro-Beträgen, dazu Monatsvergleich der letzten 12 Monate.
-5. **Einstellungen** – Start-Kontostand und Startdatum, Sparziel, Design hell/dunkel, Kategorien verwalten, Daten sichern/laden (JSON), alle Daten löschen.
+5. **Einstellungen** – Start-Kontostand und Startdatum, Sparziel, Design hell/dunkel (Standard: dunkel), Kategorien verwalten, Daten sichern/laden (JSON), alle Daten löschen.
 
 ## Kategorien (fest und grob)
 
@@ -22,4 +22,4 @@ Alle Einkäufe laufen unter „Einkauf“ – keine feine Aufschlüsselung. Kate
 - Reine statische Dateien (HTML/CSS/JavaScript), Beträge werden in Cent gerechnet (keine Rundungsfehler), deutsches Zahlenformat.
 - Daten in `localStorage` (Schlüssel `chantis-finanzen-v1`). Kein Login, keine Bank-Anbindung, keine Übertragung an Server.
 - Sicherung über Export/Import (JSON) in den Einstellungen.
-- Tests: `node tests/test-logik.js` und `NODE_PATH=<pfad-zu-jsdom> node tests/test-dom.js`.
+- Tests: `node tests/test-logik.js` sowie `NODE_PATH=<pfad-zu-jsdom> node tests/test-dom.js` und `node tests/test-design.js`.

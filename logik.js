@@ -125,7 +125,8 @@
       uebersprungen: [], /* Einträge "fixId|YYYY-MM": in diesem Monat gelöschte Fix-Buchung */
       kategorien: kopie(KATEGORIEN_STANDARD),
       sparziel: null,
-      design: 'hell'
+      design: 'dunkel',
+      designDunkelMigration: true /* neuer Stand startet dunkel, keine Migration nötig */
     };
   }
 
@@ -359,6 +360,8 @@
       stand.sparziel = { name: String(daten.sparziel.name || 'Sparziel'), zielCent: Math.round(daten.sparziel.zielCent) };
     }
     stand.design = daten.design === 'dunkel' ? 'dunkel' : 'hell';
+    /* Merker der einmaligen Dunkel-Umstellung: fehlt er (alte Daten), ist die Migration noch offen. */
+    stand.designDunkelMigration = daten.designDunkelMigration === true;
     return stand;
   }
 
