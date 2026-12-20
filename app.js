@@ -99,11 +99,15 @@
 
     var liste = el('ue-fix-liste');
     liste.innerHTML = '';
-    var gebucht = stand.buchungen.filter(function (b) {
-      return b.fixId && L.monatVonDatum(b.datum) === monat;
-    }).sort(function (a, b) { return a.datum < b.datum ? -1 : 1; });
     var heute = L.heuteStr();
     var kommend = L.kommendeFixkostenImMonat(stand, monat, heute);
+    /* Zukünftige Termine stehen nur einmal in der Liste – als „kommt noch“,
+       auch wenn ihre Buchung schon angelegt ist. */
+    var kommendSchluessel = {};
+    kommend.forEach(function (f) { kommendSchluessel[f.fixId + '|' + f.datum] = true; });
+    var gebucht = stand.buchungen.filter(function (b) {
+      return b.fixId && L.monatVonDatum(b.datum) === monat && !kommendSchluessel[b.fixId + '|' + b.datum];
+    }).sort(function (a, b) { return a.datum < b.datum ? -1 : 1; });
     text('ue-noch-fix', L.centZuText(L.fixkostenNochAbgebuchtCent(stand, monat, heute)));
     if (!gebucht.length && !kommend.length) {
       liste.innerHTML = '<p class="hinweis">Keine Fixkosten eingetragen. Fixkosten legst du im Bereich „Fixkosten“ an.</p>';
@@ -285,16 +289,50 @@
   });
 
   /* ---------- Fixkosten ---------- */
+  var FIX_FILTER_WERTE = ['alle', 'ausgabe', 'einnahme'];
+
+  function aktuellerFixFilter() {
+    return FIX_FILTER_WERTE.indexOf(stand.fixFilter) >= 0 ? stand.fixFilter : 'alle';
+  }
+
+  function fixAnzeigeName(fix) {
+    return fix.notiz ? fix.notiz : L.kategorieName(stand, fix.art, fix.kategorieId);
+  }
+
   function zeichneFixkosten() {
-    var summen = L.fixkostenMonatssummen(stand);
-    text('fix-summen', 'Pro Monat: Ausgaben ' + L.centZuText(summen.ausgaben) + ' · Einnahmen ' + L.centZuText(summen.einnahmen));
+    var filter = aktuellerFixFilter();
+    el('fix-filter-alle').classList.toggle('aktiv', filter === 'alle');
+    el('fix-filter-ausgaben').classList.toggle('aktiv', filter === 'ausgabe');
+    el('fix-filter-einnahmen').classList.toggle('aktiv', filter === 'einnahme');
+    var summen = L.fixkostenMonatssummen({
+      fixkosten: stand.fixkosten.filter(function (fix) { return filter === 'alle' || fix.art === filter; })
+    });
+    if (filter === 'ausgabe') {
+      text('fix-summen', 'Pro Monat: Ausgaben ' + L.centZuText(summen.ausgaben));
+    } else if (filter === 'einnahme') {
+      text('fix-summen', 'Pro Monat: Einnahmen ' + L.centZuText(summen.einnahmen));
+    } else {
+      text('fix-summen', 'Pro Monat: Ausgaben ' + L.centZuText(summen.ausgaben) + ' · Einnahmen ' + L.centZuText(summen.einnahmen));
+    }
     var liste = el('fix-liste');
     liste.innerHTML = '';
     if (!stand.fixkosten.length) {
       liste.innerHTML = '<p class="hinweis">Noch keine Fixkosten eingetragen. Mit „+ Fixkosten“ legst du z. B. Miete oder Handyvertrag an.</p>';
       return;
     }
-    var sortiert = stand.fixkosten.slice().sort(function (a, b) { return a.tag - b.tag; });
+    var sichtbar = stand.fixkosten.filter(function (fix) { return filter === 'alle' || fix.art === filter; });
+    if (!sichtbar.length) {
+      liste.innerHTML = '<p class="hinweis">' + (filter === 'ausgabe'
+        ? 'Keine Ausgaben bei den Fixkosten eingetragen. Mit dem Filter „Alle“ siehst du alle Fixkosten.'
+        : 'Keine Einnahmen bei den Fixkosten eingetragen. Mit dem Filter „Alle“ siehst du alle Fixkosten.') + '</p>';
+      return;
+    }
+    /* Feste Sortierung: Tag im Monat, dann Name – in jeder Filter-Ansicht gleich */
+    var sortiert = sichtbar.slice().sort(function (a, b) {
+      if (a.tag !== b.tag) { return a.tag - b.tag; }
+      var na = fixAnzeigeName(a), nb = fixAnzeigeName(b);
+      return na < nb ? -1 : (na > nb ? 1 : 0);
+    });
     sortiert.forEach(function (fix) {
       var knopf = document.createElement('button');
       knopf.type = 'button';
@@ -323,6 +361,15 @@
   }
 
   el('fix-neu').addEventListener('click', function () { oeffneFix(null); });
+
+  function setzeFixFilter(wert) {
+    stand.fixFilter = wert;
+    speichern();
+    zeichneFixkosten();
+  }
+  el('fix-filter-alle').addEventListener('click', function () { setzeFixFilter('alle'); });
+  el('fix-filter-ausgaben').addEventListener('click', function () { setzeFixFilter('ausgabe'); });
+  el('fix-filter-einnahmen').addEventListener('click', function () { setzeFixFilter('einnahme'); });
 
   function setzeFixArt(art) {
     fixFormular.art = art;

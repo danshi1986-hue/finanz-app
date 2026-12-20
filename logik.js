@@ -126,7 +126,8 @@
       kategorien: kopie(KATEGORIEN_STANDARD),
       sparziel: null,
       design: 'dunkel',
-      designDunkelMigration: true /* neuer Stand startet dunkel, keine Migration nötig */
+      designDunkelMigration: true, /* neuer Stand startet dunkel, keine Migration nötig */
+      fixFilter: 'alle' /* Ansicht der Fixkosten: 'alle' | 'ausgabe' | 'einnahme' */
     };
   }
 
@@ -296,6 +297,8 @@
         var mm = monatAdd(m, i);
         if (monatVergleich(mm, fix.startMonat) < 0) { continue; }
         if (fix.endeMonat && monatVergleich(mm, fix.endeMonat) > 0) { continue; }
+        /* In diesem Monat gelöschte Fix-Buchung: Termin ist abgehakt und kommt nicht mehr */
+        if (stand.uebersprungen.indexOf(fix.id + '|' + mm) >= 0) { continue; }
         var d = fixDatumImMonat(fix, mm);
         if (d >= abDatum && d <= bisDatum) {
           var schlussrate = schlussrateImMonat(fix, mm);
@@ -401,6 +404,7 @@
     stand.design = daten.design === 'dunkel' ? 'dunkel' : 'hell';
     /* Merker der einmaligen Dunkel-Umstellung: fehlt er (alte Daten), ist die Migration noch offen. */
     stand.designDunkelMigration = daten.designDunkelMigration === true;
+    stand.fixFilter = (daten.fixFilter === 'ausgabe' || daten.fixFilter === 'einnahme') ? daten.fixFilter : 'alle';
     return stand;
   }
 

@@ -77,6 +77,11 @@
   <!-- FIXKOSTEN -->
   <section id="ansicht-fixkosten" class="ansicht versteckt">
     <h2 class="bereich-titel">Fixkosten</h2>
+    <div class="umschalter" role="group" aria-label="Fixkosten nach Art filtern">
+      <button type="button" id="fix-filter-alle" class="umschalter-knopf aktiv">Alle</button>
+      <button type="button" id="fix-filter-ausgaben" class="umschalter-knopf">Ausgaben</button>
+      <button type="button" id="fix-filter-einnahmen" class="umschalter-knopf">Einnahmen</button>
+    </div>
     <p class="summen-zeile" id="fix-summen"></p>
     <button type="button" class="haupt-knopf" id="fix-neu">+ Fixkosten</button>
     <p class="hinweis">Fixkosten werden jeden Monat automatisch als Buchung eingetragen. Sie sind in der Buchungsliste mit „Fix“ markiert.</p>
