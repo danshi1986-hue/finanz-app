@@ -5,9 +5,9 @@
   var SCHLUESSEL = 'chantis-finanzen-v1';
 
   /* App-Version: einzige Pflegestelle für die Versionsnummer. Muss zur
-     Cache-Version in sw.js passen (chantis-finanzen-v11 ↔ Anzeige
-     „App-Version: 11“ in den Einstellungen, Element #ein-version). */
-  var APP_VERSION = 11;
+     Cache-Version in sw.js passen (chantis-finanzen-v12 ↔ Anzeige
+     „App-Version: 12“ in den Einstellungen, Element #ein-version). */
+  var APP_VERSION = 12;
 
   var stand = laden();
 
@@ -802,6 +802,27 @@
   L.stelleFixkostenSicher(stand, L.aktuellesMonat());
   speichern();
   zeigeAnsicht('uebersicht');
+
+  /* Tageswechsel-Nachholung (v12, 22.12.2026): Fällige Fixkosten werden sonst
+     nur beim vollständigen Laden der Seite gebucht. Bleibt die App über
+     Mitternacht geöffnet oder wird sie nur aus den letzten Apps zurückgeholt
+     (kein Neuladen), lief dieser Schritt nicht – heute fällige Beträge standen
+     dann weiter als „kommt noch“ in der Übersicht (Fehlerfall bei Chanties
+     Freundin: Abbuchungen vom 22.12. blieben „kommt noch“). Deshalb bei jeder
+     Rückkehr in den Vordergrund den Tag prüfen und Fälliges nachbuchen. Der
+     Schritt ist idempotent und erzeugt keine doppelten Buchungen. */
+  var letzterPruefTag = L.heuteStr();
+  function holeFaelligeNach() {
+    if (L.heuteStr() === letzterPruefTag) { return; }
+    letzterPruefTag = L.heuteStr();
+    if (L.stelleFixkostenSicher(stand, L.aktuellesMonat()) > 0) { speichern(); }
+    zeichne();
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') { holeFaelligeNach(); }
+  });
+  window.addEventListener('pageshow', holeFaelligeNach);
+  window.addEventListener('focus', holeFaelligeNach);
 
   if ('serviceWorker' in navigator) {
     /* Update-Neuladen: Übernimmt ein NEUER Service Worker die Kontrolle
